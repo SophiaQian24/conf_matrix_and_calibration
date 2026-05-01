@@ -2,8 +2,10 @@ import torch
 import numpy as np
 from torch import nn
 from imax_calib.evaluations import calibration_metrics as cal_metrics  # Imax paper
-import calibration as cal  # Kumar et al, Verified Uncertainty Calibration
-
+try:
+    import calibration as cal  # Kumar et al, Verified Uncertainty Calibration
+except ImportError:
+    cal = None
 # Implements various metrics.
 
 
@@ -57,10 +59,18 @@ def get_ECE(probs, y_true, mode='mass', num_bins=15):
 
 
 def get_MCE(probs, y_true):
-    """ Estimates the class-wise ECE. Not recommended for use.
+    """ Estimates the marginal calibration error. Not used in our temperature sweep.
     """
-    return cal.get_calibration_error(probs, y_true,
-                                     p=1, debias=False, mode='marginal')
+    if cal is None:
+        raise ImportError(
+            "The optional `calibration` package is not installed. "
+            "get_MCE requires it, but get_ECE/get_cw_ECE/get_NLL do not."
+        )
+
+    return cal.get_calibration_error(
+        probs, y_true,
+        p=1, debias=False, mode='marginal'
+    )
 
 
 def get_NLL(probs, y_true):

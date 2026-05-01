@@ -97,7 +97,7 @@ def bin_data(x, bins):
     if len(orig_shape)>1 or orig_shape[-1]!=1:  x = x.flatten()
     assigned = np.digitize(x, bins) # bin each input in data. np.digitize will always return a valid index between 0 and num_bins-1 whenever bins has length (num_bins-1) to cater for the open range on both sides
     if len(orig_shape)>1 or orig_shape[-1]!=1:  assigned = np.reshape(assigned, orig_shape)
-    return assigned.astype(np.int)
+    return assigned.astype(int)
 
 
 
